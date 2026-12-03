@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+*.pyc
+.DS_Store
+
+data/
+*.zip
+!data.zip
+*.parquet
+*.pdf
+reports/
+build_notebook.py
