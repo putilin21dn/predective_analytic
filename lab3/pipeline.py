@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import zipfile
 from pathlib import Path
 from typing import Dict, Iterable, List, Tuple
 
@@ -52,12 +53,33 @@ TS_CHANNELS = [
 ]
 
 
-def data_dir(base: Path | None = None) -> Path:
+DATA_ARCHIVE = "data.zip"
+
+
+def extract_data(base: Path | None = None, force: bool = False) -> Path:
+    """Unpack data.zip into data/ if the parquet files are not there yet."""
     root = Path(base) if base else Path(__file__).resolve().parent
-    candidate = root / "data" / "данные"
-    if candidate.exists():
-        return candidate
-    return root / "данные"
+    target = root / "data"
+    parquet_dir = target / "данные"
+    if not force and any(parquet_dir.glob("*.parquet")):
+        return parquet_dir
+    archive = root / DATA_ARCHIVE
+    if not archive.exists():
+        raise FileNotFoundError(f"No parquet files in {parquet_dir} and no archive {archive}")
+    with zipfile.ZipFile(archive) as zf:
+        resolved_target = target.resolve()
+        for member in zf.namelist():
+            # zip slip: архив не должен писать за пределы data/
+            if not (resolved_target / member).resolve().is_relative_to(resolved_target):
+                raise ValueError(f"Unsafe path in archive: {member}")
+        zf.extractall(target)
+    if not any(parquet_dir.glob("*.parquet")):
+        raise FileNotFoundError(f"Archive {archive} has no parquet files in данные/")
+    return parquet_dir
+
+
+def data_dir(base: Path | None = None) -> Path:
+    return extract_data(base)
 
 
 def load_city_hourly(city: str, base: Path | None = None) -> pd.DataFrame:
