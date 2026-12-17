@@ -4,7 +4,7 @@
 
 ## Как запустить
 
-Нужен Python 3.10. Ноутбук ищет csv в текущей папке.
+Нужен Python 3.10. `train.csv` лежит в `train.csv.zip`: при первом запуске `analysis.py` распакует его в эту же папку. Остальные csv уже рядом.
 
 ```bash
 cd store-sales-time-series-forecasting

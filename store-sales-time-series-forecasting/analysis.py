@@ -13,6 +13,7 @@ Decisions that must not move after the validation scores are printed:
 from __future__ import annotations
 
 import json
+import zipfile
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -50,10 +51,32 @@ MODEL_ORDER = [
     "dow_promo",
 ]
 HOLIDAY_TYPES = ["Holiday", "Transfer", "Additional", "Bridge"]
+TRAIN_ARCHIVE = "train.csv.zip"
+
+
+def extract_train(base: Path | None = None) -> Path:
+    """Unpack train.csv.zip next to this file if train.csv is not there yet."""
+    root = Path(base) if base else Path(__file__).resolve().parent
+    target = root / "train.csv"
+    if target.exists():
+        return target
+    archive = root / TRAIN_ARCHIVE
+    if not archive.exists():
+        raise FileNotFoundError(f"No {target.name} and no archive {archive}")
+    with zipfile.ZipFile(archive) as zf:
+        if zf.namelist() != ["train.csv"]:
+            raise ValueError(f"Archive {archive} must contain only train.csv")
+        resolved = (root / "train.csv").resolve()
+        if not resolved.is_relative_to(root.resolve()):
+            raise ValueError("Unsafe path in archive")
+        zf.extract("train.csv", root)
+    if not target.exists():
+        raise FileNotFoundError(f"Archive {archive} did not produce train.csv")
+    return target
 
 
 def load_frames() -> dict[str, pd.DataFrame]:
-    train = pd.read_csv(ROOT / "train.csv", parse_dates=["date"])
+    train = pd.read_csv(extract_train(), parse_dates=["date"])
     test = pd.read_csv(ROOT / "test.csv", parse_dates=["date"])
     stores = pd.read_csv(ROOT / "stores.csv")
     stores = stores.rename(columns={"cluster": "store_cluster"})
