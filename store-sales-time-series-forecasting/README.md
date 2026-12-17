@@ -4,7 +4,7 @@
 
 ## Как запустить
 
-Нужен Python 3.10. `train.csv` лежит в `train.csv.zip`: при первом запуске `analysis.py` распакует его в эту же папку. Остальные csv уже рядом.
+Нужен Python 3.10. Исходные csv лежат в `data/`. `train.csv` внутри `data/train.csv.zip`: при первом запуске `analysis.py` распакует его туда же. Прогноз и таблицы — в `outputs/`.
 
 ```bash
 cd store-sales-time-series-forecasting

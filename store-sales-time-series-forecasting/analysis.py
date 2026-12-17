@@ -24,6 +24,7 @@ from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
 FIG = ROOT / "figures"
 OUT = ROOT / "outputs"
 VAL_START = pd.Timestamp("2017-07-31")
@@ -55,21 +56,22 @@ TRAIN_ARCHIVE = "train.csv.zip"
 
 
 def extract_train(base: Path | None = None) -> Path:
-    """Unpack train.csv.zip next to this file if train.csv is not there yet."""
+    """Unpack data/train.csv.zip into data/ if train.csv is not there yet."""
     root = Path(base) if base else Path(__file__).resolve().parent
-    target = root / "train.csv"
+    data = root / "data"
+    target = data / "train.csv"
     if target.exists():
         return target
-    archive = root / TRAIN_ARCHIVE
+    archive = data / TRAIN_ARCHIVE
     if not archive.exists():
         raise FileNotFoundError(f"No {target.name} and no archive {archive}")
     with zipfile.ZipFile(archive) as zf:
         if zf.namelist() != ["train.csv"]:
             raise ValueError(f"Archive {archive} must contain only train.csv")
-        resolved = (root / "train.csv").resolve()
-        if not resolved.is_relative_to(root.resolve()):
+        resolved = target.resolve()
+        if not resolved.is_relative_to(data.resolve()):
             raise ValueError("Unsafe path in archive")
-        zf.extract("train.csv", root)
+        zf.extract("train.csv", data)
     if not target.exists():
         raise FileNotFoundError(f"Archive {archive} did not produce train.csv")
     return target
@@ -77,12 +79,12 @@ def extract_train(base: Path | None = None) -> Path:
 
 def load_frames() -> dict[str, pd.DataFrame]:
     train = pd.read_csv(extract_train(), parse_dates=["date"])
-    test = pd.read_csv(ROOT / "test.csv", parse_dates=["date"])
-    stores = pd.read_csv(ROOT / "stores.csv")
+    test = pd.read_csv(DATA / "test.csv", parse_dates=["date"])
+    stores = pd.read_csv(DATA / "stores.csv")
     stores = stores.rename(columns={"cluster": "store_cluster"})
-    holidays = pd.read_csv(ROOT / "holidays_events.csv", parse_dates=["date"])
-    oil = pd.read_csv(ROOT / "oil.csv", parse_dates=["date"])
-    transactions = pd.read_csv(ROOT / "transactions.csv", parse_dates=["date"])
+    holidays = pd.read_csv(DATA / "holidays_events.csv", parse_dates=["date"])
+    oil = pd.read_csv(DATA / "oil.csv", parse_dates=["date"])
+    transactions = pd.read_csv(DATA / "transactions.csv", parse_dates=["date"])
     return {
         "train": train,
         "test": test,

@@ -2,4 +2,4 @@
 __pycache__/
 .ipynb_checkpoints/
 .mplconfig/
-train.csv
+data/train.csv
